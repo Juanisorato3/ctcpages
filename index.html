@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestor de Pagos CTC CTNET</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Roboto', sans-serif;
+            margin: 0;
+            background-color: #f0f2f5;
+            color: #333;
+        }
+        header {
+            background-color: #000;
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: white;
+            text-decoration: none;
+        }
+        .header-info {
+            display: flex;
+            align-items: center;
+        }
+        .header-info span {
+            margin-right: 20px;
+        }
+        .header-info a {
+            color: white;
+            text-decoration: none;
+            padding: 8px 15px;
+            background-color: #ff00ff; /* Color similar al botón de las imágenes */
+            border-radius: 5px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 40px auto;
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 2.2em;
+        }
+        .button-group {
+            margin-bottom: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            align-items: center;
+        }
+        .main-button {
+            background-color: #ff00ff; /* Color de los botones principales */
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.1em;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            width: 80%;
+            max-width: 300px;
+        }
+        .main-button:hover {
+            background-color: #e000e0;
+        }
+        .form-section {
+            background-color: #f9f9f9;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 25px;
+            margin-top: 25px;
+            text-align: left;
+            display: none; /* Oculto por defecto */
+        }
+        .form-section.active {
+            display: block;
+        }
+        .form-section label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #555;
+        }
+        .form-section input[type="text"],
+        .form-section input[type="password"] {
+            width: calc(100% - 22px);
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 1em;
+        }
+        .form-section .sub-button-group {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 20px;
+        }
+        .sub-button {
+            background-color: #6a0dad; /* Morado más oscuro para sub-botones */
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 1em;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        .sub-button:hover {
+            background-color: #5a0ca0;
+        }
+        #resultadoFactura, #resultadoLogin {
+            text-align: center;
+            margin-top: 25px;
+        }
+        #resultadoFactura h2, #resultadoLogin h2 {
+            color: #333;
+            font-size: 1.8em;
+        }
+        #resultadoFactura p, #loginError {
+            color: #d9534f;
+        }
+        #qrCode, #qrCodeLogin {
+            width: 200px;
+            height: 200px;
+            margin: 15px auto;
+        }
+        .footer-links {
+            margin-top: 40px;
+            font-size: 0.9em;
+        }
+        .footer-links a {
+            color: #ff00ff;
+            text-decoration: none;
+            margin: 0 10px;
+        }
+        .footer-links a:hover {
+            text-decoration: underline;
+        }
+        .whatsapp-button {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: #25D366;
+            color: white;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2.5em;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+            text-decoration: none;
+            z-index: 1000;
+        }
+        .whatsapp-button:hover {
+            background-color: #1DA851;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-left">
+            <span style="font-size:30px;cursor:pointer; margin-right: 15px;">&#9776;</span>
+            <a href="#" class="logo">CTC</a>
+        </div>
+        <div class="header-info">
+            <span>Estás en San Rafael</span>
+            <a href="#">Pagá desde aquí</a>
+        </div>
+    </header>
+
+    <div class="container">
+        <h1>Gestor de pagos CTC CTNET</h1>
+
+        <div class="button-group">
+            <button class="main-button" id="pagoSinContraBtn">Pago sin usuario</button>
+            <button class="main-button" id="pagoConContraBtn">Pagos con usuario</button>
+        </div>
+
+        <div id="pagoSinContraForm" class="form-section">
+            <p style="text-align: center; margin-bottom: 20px; color: #555;">Consultá tus facturas sin iniciar sesión</p>
+            <label for="docNumero">Número de Documento:</label>
+            <input type="text" id="docNumero" placeholder="Ingresa tu número de documento">
+            
+            <label for="clienteNumero">Número de Cliente:</label>
+            <input type="text" id="clienteNumero" placeholder="Ingresa tu número de cliente">
+
+            <button class="sub-button" id="buscarFacturaBtn" style="width: 100%; margin-top: 15px;">Buscar</button>
+
+            <div id="resultadoFactura" style="display: none;"></div>
+        </div>
+
+        <div id="pagoConContraForm" class="form-section">
+            <p style="text-align: center; margin-bottom: 20px; color: #555;">Accede a tu cuenta para gestionar tus pagos</p>
+            <div class="sub-button-group">
+                <button class="sub-button" id="iniciarSesionBtn">Iniciar Sesión</button>
+                <button class="sub-button" id="crearUsuarioBtn">Crear Usuario</button>
+            </div>
+
+            <div id="loginForm" style="display: none; margin-top: 20px;">
+                <label for="usuario">Usuario:</label>
+                <input type="text" id="usuario" placeholder="Ingresa tu usuario">
+                <label for="contrasena">Contraseña:</label>
+                <input type="password" id="contrasena" placeholder="Ingresa tu contraseña">
+                <button class="sub-button" id="entrarBtn" style="width: 100%; margin-top: 15px;">Entrar</button>
+                <p id="loginError" style="text-align: center; margin-top: 10px;"></p>
+            </div>
+
+            <div id="registroForm" style="display: none; margin-top: 20px;">
+                <label for="nuevoUsuario">Nuevo Usuario:</label>
+                <input type="text" id="nuevoUsuario" placeholder="Elige un nombre de usuario">
+                <label for="nuevaContrasena">Nueva Contraseña:</label>
+                <input type="password" id="nuevaContrasena" placeholder="Crea una contraseña">
+                <label for="confirmarContrasena">Confirmar Contraseña:</label>
+                <input type="password" id="confirmarContrasena" placeholder="Confirma tu contraseña">
+                <button class="sub-button" style="width: 100%; margin-top: 15px;">Registrarse</button>
+            </div>
+        </div>
+
+        <div id="resultadoLogin" style="display: none;"></div>
+
+        <div class="footer-links">
+            <a href="#">Conocé otros medios de pago ingresando aquí</a>
+        </div>
+    </div>
+
+    <a href="https://wa.me/XXXXXXXXXXX" class="whatsapp-button" target="_blank">
+        &#x1F4AC;
+    </a>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Selectores de elementos
+            const pagoSinContraBtn = document.getElementById('pagoSinContraBtn');
+            const pagoConContraBtn = document.getElementById('pagoConContraBtn');
+            const buttonGroup = document.querySelector('.button-group');
+            const pagoSinContraForm = document.getElementById('pagoSinContraForm');
+            const pagoConContraForm = document.getElementById('pagoConContraForm');
+            
+            // --- Selectores "Sin Contraseña" ---
+            const buscarFacturaBtn = document.getElementById('buscarFacturaBtn');
+            const docNumeroInput = document.getElementById('docNumero');
+            const clienteNumeroInput = document.getElementById('clienteNumero');
+            const resultadoFacturaDiv = document.getElementById('resultadoFactura');
+            
+            // --- Selectores "Con Contraseña" ---
+            const iniciarSesionBtn = document.getElementById('iniciarSesionBtn');
+            const crearUsuarioBtn = document.getElementById('crearUsuarioBtn');
+            const loginForm = document.getElementById('loginForm');
+            const registroForm = document.getElementById('registroForm');
+            const entrarBtn = document.getElementById('entrarBtn');
+            const usuarioInput = document.getElementById('usuario');
+            const contrasenaInput = document.getElementById('contrasena');
+            const resultadoLoginDiv = document.getElementById('resultadoLogin');
+            const loginErrorP = document.getElementById('loginError');
+
+            function hideAllSections() {
+                pagoSinContraForm.classList.remove('active');
+                pagoConContraForm.classList.remove('active');
+                loginForm.style.display = 'none';
+                registroForm.style.display = 'none';
+                resultadoFacturaDiv.style.display = 'none';
+                resultadoLoginDiv.style.display = 'none';
+                loginErrorP.textContent = '';
+            }
+
+            pagoSinContraBtn.addEventListener('click', function() {
+                hideAllSections();
+                pagoSinContraForm.classList.add('active');
+            });
+
+            pagoConContraBtn.addEventListener('click', function() {
+                hideAllSections();
+                pagoConContraForm.classList.add('active');
+            });
+
+            iniciarSesionBtn.addEventListener('click', function() {
+                loginForm.style.display = 'block';
+                registroForm.style.display = 'none';
+                loginErrorP.textContent = '';
+            });
+
+            crearUsuarioBtn.addEventListener('click', function() {
+                registroForm.style.display = 'block';
+                loginForm.style.display = 'none';
+            });
+            
+            // Lógica para "Pago sin contraseña"
+            buscarFacturaBtn.addEventListener('click', function() {
+                const doc = docNumeroInput.value;
+                const cliente = clienteNumeroInput.value;
+                resultadoFacturaDiv.innerHTML = '';
+                if (doc === '1111' && cliente === '1111') {
+                    resultadoFacturaDiv.innerHTML = `
+                        <h2>Monto a Pagar: $34.800</h2>
+                        <p style="color:#555;">Escaneá el código para pagar con Mercado Pago</p>
+                        <img id="qrCode" src="https://www.codigos-qr.com/qr/php/qr_img.php?d=https%3A%2F%2Fmercadopago.com.ar&s=6&e=m" alt="Código QR de Mercado Pago">
+                    `;
+                } else {
+                    resultadoFacturaDiv.innerHTML = `<p><strong>Error:</strong> No se encontraron facturas para los datos ingresados.</p>`;
+                }
+                resultadoFacturaDiv.style.display = 'block';
+            });
+
+            // --- NUEVA LÓGICA PARA LOGIN ---
+            entrarBtn.addEventListener('click', function() {
+                const user = usuarioInput.value;
+                const pass = contrasenaInput.value;
+                loginErrorP.textContent = ''; // Limpiar errores previos
+
+                if (user.toLowerCase() === 'diazgerardo' && pass === '1111') {
+                    // Ocultar los formularios y botones
+                    buttonGroup.style.display = 'none';
+                    pagoConContraForm.style.display = 'none';
+                    
+                    // Mostrar el resultado del login
+                    resultadoLoginDiv.innerHTML = `
+                        <h2>Hola, ${user}</h2>
+                        <p style="font-size: 1.1em;">Aquí está el detalle de tu factura:</p>
+                        <div style="text-align:left; max-width: 400px; margin: 20px auto; padding: 15px; border: 1px solid #eee; border-radius: 8px;">
+                            <p><strong>Cliente:</strong> DÍAZ GERARDO</p>
+                            <p><strong>Número de Cliente:</strong> 138564</p>
+                            <p><strong>Fecha de Vencimiento:</strong> 15/10/25 </p>
+                            <p><strong>Dirección: Calle publica 0:</strong> 15/10/25 </p>
+                            <p><strong>Servicio contratado: Internet Aéreo 30Mbps</strong> 15/10/25 </p>
+                            <p style="font-size: 1.4em; font-weight: bold; color: #000;"><strong>Total a Pagar:</strong> $31150.00 </p>
+                        </div>
+                        <a href="https://drive.google.com/file/d/1E3zbj9sFLs5K01Mcjfvtxubq96n3-t0h/view?usp=drive_link" target="_blank">Ver factura completa (PDF)</a>
+                        <p style="color:#555; margin-top:20px;">Escaneá el código para pagar con Mercado Pago</p>
+                        <img id="qrCodeLogin" src="https://www.codigos-qr.com/qr/php/qr_img.php?d=https%3A%2F%2Fmercadopago.com.ar&s=6&e=m" alt="Código QR de Mercado Pago">
+                    `;
+                    resultadoLoginDiv.style.display = 'block';
+
+                } else {
+                    // Mostrar mensaje de error
+                    loginErrorP.textContent = 'Usuario o contraseña incorrectos.';
+                }
+            });
+        });
+    </script>
+</body>
+</html>
